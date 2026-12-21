@@ -1,0 +1,5 @@
+[35msrc/main/java/com/example/expenseapp/controller/form/ExpenseForm.java[m[36m:[m[32m22[m[36m:[m    @NotEmpty(message = "{[1;31mvalidation.details.required[m}")
+[35msrc/main/java/com/example/expenseapp/service/ExpenseService.java[m[36m:[m[32m114[m[36m:[m            throw new IllegalArgumentException(messages.get("[1;31mvalidation.details.required[m"));
+[35msrc/main/java/com/example/expenseapp/service/ExpenseValidator.java[m[36m:[m[32m41[m[36m:[m            throw validationError("[1;31mvalidation.details.required[m");
+[35msrc/main/resources/messages.properties[m[36m:[m[32m98[m[36m:[m[1;31mvalidation.details.required[m=明細を1件以上入力してください。
+[35msrc/test/java/com/example/expenseapp/service/ExpenseValidatorTest.java[m[36m:[m[32m66[m[36m:[m                .hasMessage("[1;31mvalidation.details.required[m");
