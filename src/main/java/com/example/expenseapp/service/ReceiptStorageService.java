@@ -10,6 +10,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
@@ -63,6 +64,10 @@ public class ReceiptStorageService {
         if (!StringUtils.hasText(filePath)) {
             return;
         }
+        try {
+            Files.deleteIfExists(resolvePath(filePath));
+        } catch (IOException ignored) {
+        }
     }
 
     public Path resolvePath(String filePath) {
@@ -101,6 +106,19 @@ public class ReceiptStorageService {
     public void deleteExpenseFiles(Integer expenseId) {
         if (expenseId == null) {
             return;
+        }
+        Path expenseDir = receiptBaseDir.resolve(String.valueOf(expenseId)).normalize();
+        if (!expenseDir.startsWith(receiptBaseDir) || !Files.isDirectory(expenseDir)) {
+            return;
+        }
+        try (Stream<Path> paths = Files.walk(expenseDir)) {
+            paths.sorted(Comparator.reverseOrder()).forEach(path -> {
+                try {
+                    Files.deleteIfExists(path);
+                } catch (IOException ignored) {
+                }
+            });
+        } catch (IOException ignored) {
         }
     }
 
