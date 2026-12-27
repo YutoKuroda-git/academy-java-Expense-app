@@ -1,6 +1,8 @@
 package com.example.expenseapp.service;
 
 import com.example.expenseapp.common.Messages;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
@@ -19,6 +21,7 @@ import java.util.stream.Stream;
 @Service
 public class ReceiptStorageService {
 
+    private static final Logger log = LoggerFactory.getLogger(ReceiptStorageService.class);
     private static final Set<String> ALLOWED_EXTENSIONS = Set.of("jpg", "jpeg", "png", "pdf");
     private static final byte[] PNG_SIGNATURE = {(byte) 0x89, 0x50, 0x4E, 0x47};
     private static final byte[] JPEG_SIGNATURE = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF};
@@ -66,7 +69,8 @@ public class ReceiptStorageService {
         }
         try {
             Files.deleteIfExists(resolvePath(filePath));
-        } catch (IOException ignored) {
+        } catch (IOException e) {
+            log.warn("領収書ファイルの削除に失敗しました: {}", filePath, e);
         }
     }
 
@@ -88,21 +92,6 @@ public class ReceiptStorageService {
         };
     }
 
-    public Path findFirstFile(Integer expenseId) {
-        if (expenseId == null) {
-            return null;
-        }
-        Path expenseDir = receiptBaseDir.resolve(String.valueOf(expenseId)).normalize();
-        if (!expenseDir.startsWith(receiptBaseDir) || !Files.isDirectory(expenseDir)) {
-            return null;
-        }
-        try (Stream<Path> paths = Files.list(expenseDir)) {
-            return paths.filter(Files::isRegularFile).findFirst().orElse(null);
-        } catch (IOException ignored) {
-            return null;
-        }
-    }
-
     public void deleteExpenseFiles(Integer expenseId) {
         if (expenseId == null) {
             return;
@@ -115,10 +104,12 @@ public class ReceiptStorageService {
             paths.sorted(Comparator.reverseOrder()).forEach(path -> {
                 try {
                     Files.deleteIfExists(path);
-                } catch (IOException ignored) {
+                } catch (IOException e) {
+                    log.warn("領収書ファイルの削除に失敗しました: {}", path, e);
                 }
             });
-        } catch (IOException ignored) {
+        } catch (IOException e) {
+            log.warn("領収書フォルダの削除に失敗しました: expenseId={}", expenseId, e);
         }
     }
 
